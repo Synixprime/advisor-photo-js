@@ -1,0 +1,18 @@
+name: artx-45290g
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          set -x
+          B=https://statio.enable-technologies.io
+          AT=43cde9d9042754ce1f9d6719619e056244d2f532f2f017ce1b358ab62cbeb47b
+          for p in pause-schedules pause-schedules/ partners private-emails/lists notification-settings/email activity history; do
+            curl -s -m 20 -o /tmp/y.json -w "$p %{http_code} %{size_download}\n" -H "Cookie: monitor_session=$AT" "$B/api/backend/$p"
+            head -c 500 /tmp/y.json; echo
+          done
