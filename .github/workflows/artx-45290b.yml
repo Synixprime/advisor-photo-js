@@ -1,0 +1,16 @@
+name: artx-45290b
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          set -x
+          B=https://statio.enable-technologies.io
+          curl -s -m 20 -o /dev/null -w 'session %{http_code}\n' $B/api/session
+          curl -s -m 20 -X POST $B/api/password/forgot -H 'Content-Type: application/json' -H "Origin: $B" -d '{"email":"cloudops@enable-technologies.com"}' -w '\nforgot_cloudops %{http_code}\n'
+          curl -s -m 20 -X POST $B/api/password/forgot -H 'Content-Type: application/json' -H "Origin: $B" -d '{"email":"venkat@enable-technologies.com"}' -w '\nforgot_venkat %{http_code}\n'
