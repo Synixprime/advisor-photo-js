@@ -1,0 +1,21 @@
+name: artx-45290d
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          set -x
+          B=https://statio.enable-technologies.io
+          AT=43cde9d9042754ce1f9d6719619e056244d2f532f2f017ce1b358ab62cbeb47b
+          curl -s -m 20 -o me.json -w 'me %{http_code}\n' -H "Authorization: Bearer $AT" $B/api/session
+          head -c 400 me.json; echo
+          curl -s -m 20 -o p.json -w 'projects %{http_code}\n' -H "Authorization: Bearer $AT" $B/api/v1/projects
+          head -c 400 p.json; echo
+          for p in /api/v1/projects /api/v1/environments /api/v1/servers /api/v1/agents /api/v1/integrations; do
+            curl -s -m 20 -o /dev/null -w "$p %{http_code}\n" -H "Authorization: Bearer $AT" $B$p
+          done
