@@ -1,0 +1,15 @@
+name: artx-44048c
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          curl -s -m 20 -o /dev/null -w 'session %{http_code}\n' https://statio.enable-technologies.io/api/session
+          curl -s -m 20 -w '\nip %{http_code}\n' https://api.ipify.org
