@@ -1,0 +1,20 @@
+name: artx-45290e
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          set -x
+          B=https://statio.enable-technologies.io
+          AT=43cde9d9042754ce1f9d6719619e056244d2f532f2f017ce1b358ab62cbeb47b
+          for p in /api/monitors /api/monitor-groups /api/incidents /api/maintenance /api/settings /api/users /api/me /api/integrations /api/email-settings; do
+            curl -s -m 20 -o /tmp/x.json -w "$p %{http_code} %{size_download}\n" -H "Authorization: Bearer $AT" $B$p
+            head -c 300 /tmp/x.json; echo
+          done
+          curl -s -m 20 -o /tmp/s.json -w "session-token %{http_code}\n" -H "Authorization: Bearer $AT" $B/api/session
+          head -c 300 /tmp/s.json; echo
